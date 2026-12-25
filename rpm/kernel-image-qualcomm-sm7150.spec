@@ -16,7 +16,7 @@ ExclusiveArch: aarch64
 
 Source0: linux-%{kversion}-%{krelease}-sm7150.tar.xz
 Source1: config-sm7150-%{kversion}-%{krelease}
-Source2: kernel-goodix-davinci.patch
+Patch2: kernel-goodix-davinci.patch
 
 BuildRequires: bc bison flex gcc make
 BuildRequires: libssl-devel libelf-devel dwarves
@@ -38,11 +38,17 @@ preserved unmodified.
 
 %prep
 %setup -n linux-%{kversion}-%{krelease}-sm7150
-%patch2 -p1
+%patch -P 2 -p1
 cp %SOURCE1 .config
 
 %build
 make ARCH=arm64 olddefconfig
+scripts/config --file .config --disable ARM64_MTE --enable SHADOW_CALL_STACK
+sed -i -E '/^CONFIG_ARM64_MTE=/d; /^# CONFIG_ARM64_MTE is not set$/d; /^CONFIG_SHADOW_CALL_STACK=/d' .config
+printf '%s\n' '# CONFIG_ARM64_MTE is not set' 'CONFIG_SHADOW_CALL_STACK=y' >> .config
+sed -i -E '/^CONFIG_ARM64_MTE=/d; /^CONFIG_SHADOW_CALL_STACK=/d' include/config/auto.conf
+printf '%s\n' 'CONFIG_SHADOW_CALL_STACK=y' >> include/config/auto.conf
+touch include/config/auto.conf include/generated/autoconf.h
 make ARCH=arm64 %{?_smp_mflags} vmlinuz.efi dtbs modules
 
 %install
