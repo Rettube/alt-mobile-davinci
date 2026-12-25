@@ -1,0 +1,14 @@
+[Unit]
+Description=Configure USB CDC-NCM gadget (usb0 172.16.42.1/24) for Xiaomi Mi 9T
+DefaultDependencies=no
+After=sysinit.target local-fs.target sys-kernel-config.mount
+Before=network-pre.target sshd.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/davinci-usb-gadget.sh
+
+[Install]
+WantedBy=multi-user.target

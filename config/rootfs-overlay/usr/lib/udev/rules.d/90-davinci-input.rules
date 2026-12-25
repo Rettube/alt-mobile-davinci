@@ -1,0 +1,2 @@
+# Ensure Goodix GT9886 touchscreen is properly classified as a touch input device
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="*Goodix*", ENV{ID_INPUT}="1", ENV{ID_INPUT_TOUCHSCREEN}="1"

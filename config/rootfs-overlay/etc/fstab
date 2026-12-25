@@ -1,0 +1,3 @@
+# ALT Mobile root filesystem on Xiaomi Mi 9T (davinci / SM7150)
+# Note: /boot (ESP) is mounted automatically by the pmOS initramfs prior to switch_root.
+UUID=__ROOT_UUID__  /  ext4  defaults,noatime  0  1

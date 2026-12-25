@@ -1,0 +1,18 @@
+# Generated images and filesystem trees
+/out/
+/work/
+
+# Local source archives and RPM build trees
+/rpm/SOURCES/
+/rpm/BUILD/
+/rpm/BUILDROOT/
+/rpm/RPMS/
+/rpm/SRPMS/
+/rpm/*.tar
+/rpm/*.tar.*
+/rpm/*.rpm
+
+# Host/editor files
+/.cache/
+*.swp
+*~
