@@ -41,7 +41,7 @@ done
 
 %files
 %_datadir/alsa/ucm2/Xiaomi/davinci/
-%_datadir/alsa/ucm2/conf.d/sm8250/Xiaomi Mi 9T.conf
+"%_datadir/alsa/ucm2/conf.d/sm8250/Xiaomi Mi 9T.conf"
 %_datadir/alsa/ucm2/conf.d/sm8250/xiaomi-XiaomiMi9T*.conf
 
 %changelog
