@@ -43,7 +43,7 @@ cp %SOURCE1 .config
 
 %build
 make ARCH=arm64 olddefconfig
-make ARCH=arm64 %{?_smp_mflags} Image.zboot dtbs modules
+make ARCH=arm64 %{?_smp_mflags} vmlinuz.efi dtbs modules
 
 %install
 mkdir -p %buildroot/boot/dtbs/%{full_kver}/qcom

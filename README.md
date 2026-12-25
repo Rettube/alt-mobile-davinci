@@ -159,7 +159,7 @@ pmbootstrap install && pmbootstrap flasher flash_rootfs
 ## RPM-пакеты для полноценного порта в ALT Linux
 
 В каталоге `rpm/` подготовлены три спека для сборки в `hasher` / на `aarch64`-хосте ALT Linux:
-- `kernel-image-qualcomm-sm7150.spec` + `config-sm7150-7.1.0-rc3` — ядро `sm7150-mainline` с `CONFIG_EFI_STUB=y`, ZSTD-модулями и штатными DTB.
+- `kernel-image-qualcomm-sm7150.spec` + `config-sm7150-7.1.0-rc3` — ядро `sm7150-mainline` с `CONFIG_EFI_STUB=y`, `vmlinuz.efi`, ZSTD-модулями и штатными DTB.
 - `alsa-ucm-conf-sm7150.spec` — ALSA UCM2 профили для `Xiaomi/davinci` (по аналогии с `alsa-ucm-conf-sdm845`).
 - `startup-config-xiaomi-davinci.spec` — `udev`-правила, `sysusers.d`, `modules-load.d`, `davinci-usb-gadget.service` и NetworkManager-конфиг.
 

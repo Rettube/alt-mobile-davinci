@@ -12,6 +12,7 @@
 /rpm/*.tar.*
 /rpm/*.rpm
 /rpm/packages/
+/rpm/.rpmbuild/
 
 # Host/editor files
 /.cache/
