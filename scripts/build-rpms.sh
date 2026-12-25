@@ -11,6 +11,8 @@ command -v rpmbuild >/dev/null 2>&1 || {
     exit 127
 }
 
+"$ROOT/scripts/prepare-rpm-sources.sh"
+
 for spec in \
     "$RPMDIR/kernel-image-qualcomm-sm7150.spec" \
     "$RPMDIR/alsa-ucm-conf-sm7150.spec" \

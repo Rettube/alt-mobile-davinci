@@ -45,6 +45,7 @@ alt-mobile-davinci/
 │   ├── startup-config-xiaomi-davinci.spec
 │   └── config-sm7150-7.1.0-rc3
 ├── scripts/prepare-kernel-source.sh       # Создание исходного tar.xz для RPM
+├── scripts/prepare-rpm-sources.sh         # Подготовка всех Source-файлов RPM
 ├── scripts/build-rpms.sh                  # Сборка RPM-пакетов через rpmbuild
 ├── scripts/
 │   ├── post-install-alt.sh                # Копируется в /root/ образа: доустановка qcom-пакетов + диагностика
@@ -166,6 +167,7 @@ pmbootstrap install && pmbootstrap flasher flash_rootfs
 
 ```bash
 ./scripts/prepare-kernel-source.sh /path/to/sm7150-linux
+./scripts/prepare-rpm-sources.sh /path/to/sm7150-linux
 ./scripts/build-rpms.sh
 ```
 
