@@ -49,7 +49,8 @@ printf '%s\n' '# CONFIG_ARM64_MTE is not set' 'CONFIG_SHADOW_CALL_STACK=y' >> .c
 sed -i -E '/^CONFIG_ARM64_MTE=/d; /^CONFIG_SHADOW_CALL_STACK=/d' include/config/auto.conf
 printf '%s\n' 'CONFIG_SHADOW_CALL_STACK=y' >> include/config/auto.conf
 touch include/config/auto.conf include/generated/autoconf.h
-make ARCH=arm64 %{?_smp_mflags} vmlinuz.efi dtbs modules
+make ARCH=arm64 KCFLAGS=-Wno-error=incompatible-pointer-types \
+    %{?_smp_mflags} vmlinuz.efi dtbs modules
 
 %install
 mkdir -p %buildroot/boot/dtbs/%{full_kver}/qcom

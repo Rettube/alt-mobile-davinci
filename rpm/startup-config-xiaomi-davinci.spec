@@ -37,7 +37,7 @@ Configuration overlay for running ALT Mobile (Phosh/phrog) on Xiaomi Mi 9T
 mkdir -p %buildroot/etc/modules-load.d
 mkdir -p %buildroot/etc/modprobe.d
 mkdir -p %buildroot/etc/NetworkManager/conf.d
-mkdir -p %buildroot%_unitdir
+mkdir -p %buildroot/usr/lib/systemd/system
 mkdir -p %buildroot/usr/local/sbin
 mkdir -p %buildroot/usr/lib/sysusers.d
 mkdir -p %buildroot/usr/lib/udev/rules.d
@@ -45,7 +45,7 @@ mkdir -p %buildroot/usr/lib/udev/rules.d
 install -m 0644 etc/modules-load.d/sm7150-davinci.conf %buildroot/etc/modules-load.d/
 install -m 0644 etc/modprobe.d/sm7150-davinci.conf %buildroot/etc/modprobe.d/
 install -m 0644 etc/NetworkManager/conf.d/10-ignore-usb-gadget.conf %buildroot/etc/NetworkManager/conf.d/
-install -m 0644 etc/systemd/system/davinci-usb-gadget.service %buildroot%_unitdir/
+install -m 0644 etc/systemd/system/davinci-usb-gadget.service %buildroot/usr/lib/systemd/system/
 install -m 0755 usr/local/sbin/davinci-usb-gadget.sh %buildroot/usr/local/sbin/
 install -m 0644 usr/lib/sysusers.d/zz-phrog-greeter-input.conf %buildroot/usr/lib/sysusers.d/
 install -m 0644 usr/lib/udev/rules.d/65-rmtfs.rules %buildroot/usr/lib/udev/rules.d/
@@ -62,7 +62,7 @@ install -m 0644 usr/lib/udev/rules.d/90-davinci-input.rules %buildroot/usr/lib/u
 %config(noreplace) /etc/modules-load.d/sm7150-davinci.conf
 %config(noreplace) /etc/modprobe.d/sm7150-davinci.conf
 %config(noreplace) /etc/NetworkManager/conf.d/10-ignore-usb-gadget.conf
-%_unitdir/davinci-usb-gadget.service
+/usr/lib/systemd/system/davinci-usb-gadget.service
 /usr/local/sbin/davinci-usb-gadget.sh
 /usr/lib/sysusers.d/zz-phrog-greeter-input.conf
 /usr/lib/udev/rules.d/65-rmtfs.rules
