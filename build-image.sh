@@ -118,10 +118,13 @@ chown -R 0:0 \
     "$ROOTFS_STAGE/etc/modprobe.d/sm7150-davinci.conf" \
     "$ROOTFS_STAGE/etc/NetworkManager/conf.d/10-ignore-usb-gadget.conf" \
     "$ROOTFS_STAGE/etc/systemd/system/davinci-usb-gadget.service" \
+    "$ROOTFS_STAGE/etc/systemd/system/davinci-bt-addr.service" \
+    "$ROOTFS_STAGE/etc/systemd/system/ModemManager.service.d" \
     "$ROOTFS_STAGE/etc/systemd/system/hexagonrpcd-adsp-rootpd.service.d" \
     "$ROOTFS_STAGE/etc/systemd/system/hexagonrpcd-adsp-sensorspd.service.d" \
     "$ROOTFS_STAGE/etc/systemd/system/rmtfs.service.d" \
     "$ROOTFS_STAGE/usr/local/sbin/davinci-usb-gadget.sh" \
+    "$ROOTFS_STAGE/usr/local/sbin/davinci-bt-addr.sh" \
     "$ROOTFS_STAGE/usr/lib/sysusers.d/zz-phrog-greeter-input.conf" \
     "$ROOTFS_STAGE/usr/lib/udev/rules.d/65-rmtfs.rules" \
     "$ROOTFS_STAGE/usr/lib/udev/rules.d/85-davinci-hexagonrpcd.rules" \
@@ -129,12 +132,14 @@ chown -R 0:0 \
     "$ROOTFS_STAGE/usr/lib/udev/rules.d/90-davinci-input.rules" \
     "$ROOTFS_STAGE/usr/share/alsa/ucm2/Xiaomi/davinci"
 chown 0:0 "$ROOTFS_STAGE/usr/share/alsa/ucm2/conf.d/sm8250/Xiaomi Mi 9T.conf"
-chmod 0755 "$ROOTFS_STAGE/usr/local/sbin/davinci-usb-gadget.sh"
+chmod 0755 "$ROOTFS_STAGE/usr/local/sbin/davinci-usb-gadget.sh" "$ROOTFS_STAGE/usr/local/sbin/davinci-bt-addr.sh"
 chmod 0644 "$ROOTFS_STAGE/etc/fstab" "$ROOTFS_STAGE/etc/hostname" \
     "$ROOTFS_STAGE/etc/modules-load.d/sm7150-davinci.conf" \
     "$ROOTFS_STAGE/etc/modprobe.d/sm7150-davinci.conf" \
     "$ROOTFS_STAGE/etc/NetworkManager/conf.d/10-ignore-usb-gadget.conf" \
     "$ROOTFS_STAGE/etc/systemd/system/davinci-usb-gadget.service" \
+    "$ROOTFS_STAGE/etc/systemd/system/davinci-bt-addr.service" \
+    "$ROOTFS_STAGE/etc/systemd/system/ModemManager.service.d/10-davinci.conf" \
     "$ROOTFS_STAGE/etc/systemd/system/hexagonrpcd-adsp-rootpd.service.d/10-davinci.conf" \
     "$ROOTFS_STAGE/etc/systemd/system/hexagonrpcd-adsp-sensorspd.service.d/10-davinci.conf" \
     "$ROOTFS_STAGE/etc/systemd/system/rmtfs.service.d/10-order-tqftpserv.conf" \
@@ -157,6 +162,9 @@ chown 0:0 "$ROOTFS_STAGE/boot"
 mkdir -p "$ROOTFS_STAGE/etc/systemd/system/multi-user.target.wants"
 ln -sf /etc/systemd/system/davinci-usb-gadget.service \
     "$ROOTFS_STAGE/etc/systemd/system/multi-user.target.wants/davinci-usb-gadget.service"
+mkdir -p "$ROOTFS_STAGE/etc/systemd/system/bluetooth.target.wants"
+ln -sf /etc/systemd/system/davinci-bt-addr.service \
+    "$ROOTFS_STAGE/etc/systemd/system/bluetooth.target.wants/davinci-bt-addr.service"
 for unit in sshd.service ssh.service; do
     if [ -e "$ROOTFS_STAGE/lib/systemd/system/$unit" ] || [ -e "$ROOTFS_STAGE/usr/lib/systemd/system/$unit" ]; then
         ln -sf "/lib/systemd/system/$unit" \
@@ -315,13 +323,13 @@ sed -e "s|__BOOT_UUID__|$BOOT_UUID|g" -e "s|__ROOT_UUID__|$ROOT_UUID|g" \
 truncate -s "${ESP_MIB}M" "$ESP_IMG"
 mkfs.fat -F 32 -S "$SECTOR_SIZE" -s 1 -i "$BOOT_UUID_RAW" -n "pmOS_boot" "$ESP_IMG" >/dev/null
 mmd -i "$ESP_IMG" ::/EFI ::/EFI/BOOT ::/dtbs ::/dtbs/qcom ::/loader ::/loader/entries
-mcopy -i "$ESP_IMG" "$ESP_STAGE/EFI/BOOT/BOOTAA64.EFI" ::/EFI/BOOT/BOOTAA64.EFI
-mcopy -i "$ESP_IMG" "$ESP_STAGE/vmlinuz" ::/vmlinuz
-mcopy -i "$ESP_IMG" "$ESP_STAGE/initramfs" ::/initramfs
-mcopy -i "$ESP_IMG" "$ESP_STAGE/dtbs/qcom/sm7150-xiaomi-davinci-samsung.dtb" ::/dtbs/qcom/sm7150-xiaomi-davinci-samsung.dtb
-mcopy -i "$ESP_IMG" "$ESP_STAGE/dtbs/qcom/sm7150-xiaomi-davinci-visionox.dtb" ::/dtbs/qcom/sm7150-xiaomi-davinci-visionox.dtb
-mcopy -i "$ESP_IMG" "$ESP_STAGE/loader/loader.conf" ::/loader/loader.conf
-mcopy -i "$ESP_IMG" "$ESP_STAGE/loader/entries/alt-mobile.conf" ::/loader/entries/alt-mobile.conf
+mcopy -o -i "$ESP_IMG" "$ESP_STAGE/EFI/BOOT/BOOTAA64.EFI" ::/EFI/BOOT/BOOTAA64.EFI
+mcopy -o -i "$ESP_IMG" "$ESP_STAGE/vmlinuz" ::/vmlinuz
+mcopy -o -i "$ESP_IMG" "$ESP_STAGE/initramfs" ::/initramfs
+mcopy -o -i "$ESP_IMG" "$ESP_STAGE/dtbs/qcom/sm7150-xiaomi-davinci-samsung.dtb" ::/dtbs/qcom/sm7150-xiaomi-davinci-samsung.dtb
+mcopy -o -i "$ESP_IMG" "$ESP_STAGE/dtbs/qcom/sm7150-xiaomi-davinci-visionox.dtb" ::/dtbs/qcom/sm7150-xiaomi-davinci-visionox.dtb
+mcopy -o -i "$ESP_IMG" "$ESP_STAGE/loader/loader.conf" ::/loader/loader.conf
+mcopy -o -i "$ESP_IMG" "$ESP_STAGE/loader/entries/alt-mobile.conf" ::/loader/entries/alt-mobile.conf
 
 # Step 4: Calculate partition layout (4K sectors, 1 MiB aligned)
 TOTAL_SECTORS=$((DISK_MIB * 1024 * 1024 / SECTOR_SIZE))

@@ -18,7 +18,7 @@ systemd-sysusers /usr/lib/sysusers.d/zz-phrog-greeter-input.conf 2>/dev/null || 
 echo "==> [2/4] Installing Qualcomm userspace stack from ALT Sisyphus (if network is up)"
 if command -v apt-get >/dev/null 2>&1; then
     if apt-get update; then
-        apt-get install -y rmtfs tqftpserv hexagonrpcd qrtr-tools || true
+        apt-get install -y rmtfs tqftpserv hexagonrpcd qrtr-tools pd-mapper bluez-btmgmt || true
     else
         echo "WARNING: apt-get update failed (no internet?); skipping package install." >&2
     fi
@@ -67,7 +67,7 @@ cat > /etc/udev/rules.d/85-davinci-hexagonrpcd.rules <<'EOF'
 ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp", TAG+="systemd", ENV{SYSTEMD_WANTS}+="hexagonrpcd-adsp-rootpd.service hexagonrpcd-adsp-sensorspd.service"
 EOF
 cat > /etc/udev/rules.d/86-davinci-i2c-pm.rules <<'EOF'
-ACTION=="add|change|bind", SUBSYSTEM=="platform", KERNEL=="a84000.i2c", TEST=="power/control", ATTR{power/control}="on"
+ACTION=="add|change|bind", SUBSYSTEM=="platform", KERNEL=="888000.i2c|890000.i2c|a84000.i2c|a8c000.i2c", TEST=="power/control", ATTR{power/control}="on"
 EOF
 udevadm control --reload-rules || true
 systemctl daemon-reload

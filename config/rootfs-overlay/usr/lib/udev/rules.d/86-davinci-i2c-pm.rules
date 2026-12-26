@@ -1,3 +1,4 @@
-# Prevent geni_i2c runtime autosuspend freeze on Xiaomi Mi 9T (davinci) touchscreen bus (a84000.i2c).
-# On 7.1.0-rc3-sm7150, accessing a84000.i2c from runtime_status=suspended causes an instant SoC hard freeze.
-ACTION=="add|change|bind", SUBSYSTEM=="platform", KERNEL=="a84000.i2c", TEST=="power/control", ATTR{power/control}="on"
+# Prevent geni_i2c runtime autosuspend freeze on Xiaomi Mi 9T (davinci) I2C buses.
+# On 7.1.0-rc3-sm7150, accessing a suspended geni_i2c controller (touchscreen a84000.i2c,
+# audio amp 890000.i2c, NFC 888000.i2c, or a8c000.i2c) causes an instant SoC hard freeze.
+ACTION=="add|change|bind", SUBSYSTEM=="platform", KERNEL=="888000.i2c|890000.i2c|a84000.i2c|a8c000.i2c", TEST=="power/control", ATTR{power/control}="on"

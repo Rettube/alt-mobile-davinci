@@ -1,0 +1,13 @@
+[Unit]
+Description=Set static Bluetooth public address for Xiaomi Mi 9T (WCN3990)
+Before=bluetooth.service
+After=sys-subsystem-bluetooth-devices-hci0.device
+Wants=sys-subsystem-bluetooth-devices-hci0.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/davinci-bt-addr.sh
+
+[Install]
+WantedBy=bluetooth.target
