@@ -94,6 +94,20 @@ rm -rf "$ROOTFS_STAGE/lib/firmware/qcom/sm7150/xiaomi/davinci"
 cp -a "$PMOS_ROOT/lib/firmware/qcom/sm7150/xiaomi/davinci" "$ROOTFS_STAGE/lib/firmware/qcom/sm7150/xiaomi/"
 chown -R 0:0 "$ROOTFS_STAGE/lib/firmware/ath10k" "$ROOTFS_STAGE/lib/firmware/qca" "$ROOTFS_STAGE/lib/firmware/qcom" 2>/dev/null || true
 
+# 2b2. Copy pmOS hexagonrpcd/ADSP data (/usr/share/qcom/sm7150/Xiaomi/davinci) if present
+if [ -d "$PMOS_ROOT/usr/share/qcom/sm7150/Xiaomi/davinci" ]; then
+    mkdir -p "$ROOTFS_STAGE/usr/share/qcom/sm7150/Xiaomi"
+    rm -rf "$ROOTFS_STAGE/usr/share/qcom/sm7150/Xiaomi/davinci"
+    cp -a "$PMOS_ROOT/usr/share/qcom/sm7150/Xiaomi/davinci" "$ROOTFS_STAGE/usr/share/qcom/sm7150/Xiaomi/"
+    chown -R 0:0 "$ROOTFS_STAGE/usr/share/qcom/sm7150/Xiaomi/davinci"
+fi
+
+# 2b3. Disable missing binder_linux autoload from anbox-kernel-conf (not built in 7.1.0-rc3-sm7150)
+if [ -f "$ROOTFS_STAGE/etc/modules-load.d/anbox.conf" ]; then
+    sed -i "s/^binder_linux$/# binder_linux (disabled: not built in $KVER kernel)/" \
+        "$ROOTFS_STAGE/etc/modules-load.d/anbox.conf"
+fi
+
 # 2c. Apply rootfs overlay
 cp -a "$CONFIG_DIR/rootfs-overlay/." "$ROOTFS_STAGE/"
 sed -i "s|__ROOT_UUID__|$ROOT_UUID|g" "$ROOTFS_STAGE/etc/fstab"
@@ -104,10 +118,14 @@ chown -R 0:0 \
     "$ROOTFS_STAGE/etc/modprobe.d/sm7150-davinci.conf" \
     "$ROOTFS_STAGE/etc/NetworkManager/conf.d/10-ignore-usb-gadget.conf" \
     "$ROOTFS_STAGE/etc/systemd/system/davinci-usb-gadget.service" \
+    "$ROOTFS_STAGE/etc/systemd/system/hexagonrpcd-adsp-rootpd.service.d" \
+    "$ROOTFS_STAGE/etc/systemd/system/hexagonrpcd-adsp-sensorspd.service.d" \
+    "$ROOTFS_STAGE/etc/systemd/system/rmtfs.service.d" \
     "$ROOTFS_STAGE/usr/local/sbin/davinci-usb-gadget.sh" \
     "$ROOTFS_STAGE/usr/lib/sysusers.d/zz-phrog-greeter-input.conf" \
     "$ROOTFS_STAGE/usr/lib/udev/rules.d/65-rmtfs.rules" \
-    "$ROOTFS_STAGE/usr/lib/udev/rules.d/80-rmtfs-trigger.rules" \
+    "$ROOTFS_STAGE/usr/lib/udev/rules.d/85-davinci-hexagonrpcd.rules" \
+    "$ROOTFS_STAGE/usr/lib/udev/rules.d/86-davinci-i2c-pm.rules" \
     "$ROOTFS_STAGE/usr/lib/udev/rules.d/90-davinci-input.rules" \
     "$ROOTFS_STAGE/usr/share/alsa/ucm2/Xiaomi/davinci"
 chown 0:0 "$ROOTFS_STAGE/usr/share/alsa/ucm2/conf.d/sm8250/Xiaomi Mi 9T.conf"
@@ -117,10 +135,15 @@ chmod 0644 "$ROOTFS_STAGE/etc/fstab" "$ROOTFS_STAGE/etc/hostname" \
     "$ROOTFS_STAGE/etc/modprobe.d/sm7150-davinci.conf" \
     "$ROOTFS_STAGE/etc/NetworkManager/conf.d/10-ignore-usb-gadget.conf" \
     "$ROOTFS_STAGE/etc/systemd/system/davinci-usb-gadget.service" \
+    "$ROOTFS_STAGE/etc/systemd/system/hexagonrpcd-adsp-rootpd.service.d/10-davinci.conf" \
+    "$ROOTFS_STAGE/etc/systemd/system/hexagonrpcd-adsp-sensorspd.service.d/10-davinci.conf" \
+    "$ROOTFS_STAGE/etc/systemd/system/rmtfs.service.d/10-order-tqftpserv.conf" \
     "$ROOTFS_STAGE/usr/lib/sysusers.d/zz-phrog-greeter-input.conf" \
     "$ROOTFS_STAGE/usr/lib/udev/rules.d/65-rmtfs.rules" \
-    "$ROOTFS_STAGE/usr/lib/udev/rules.d/80-rmtfs-trigger.rules" \
+    "$ROOTFS_STAGE/usr/lib/udev/rules.d/85-davinci-hexagonrpcd.rules" \
+    "$ROOTFS_STAGE/usr/lib/udev/rules.d/86-davinci-i2c-pm.rules" \
     "$ROOTFS_STAGE/usr/lib/udev/rules.d/90-davinci-input.rules"
+rm -f "$ROOTFS_STAGE/usr/lib/udev/rules.d/80-rmtfs-trigger.rules"
 
 # 2d. Copy post-install helper script for on-device Sisyphus package setup
 mkdir -p "$ROOTFS_STAGE/root"
@@ -269,7 +292,7 @@ PYEOF
 
 # 2h. Report what Qualcomm packages are already preinstalled in the tarball
 echo "--- Preinstalled Qualcomm binaries check ---"
-for b in rmtfs pd-mapper tqftpserv qrtr-ns qrtr-lookup msm-firmware-loader sshd greetd phrog phosh; do
+for b in rmtfs pd-mapper tqftpserv hexagonrpcd qrtr-ns qrtr-lookup msm-firmware-loader sshd greetd phrog phosh; do
     found="$(find "$ROOTFS_STAGE/usr/bin" "$ROOTFS_STAGE/usr/sbin" "$ROOTFS_STAGE/bin" "$ROOTFS_STAGE/sbin" -maxdepth 1 -name "$b" 2>/dev/null | head -n 1 || true)"
     printf '  %-22s %s\n' "$b" "${found:-MISSING (install via /root/post-install-alt.sh)}"
 done

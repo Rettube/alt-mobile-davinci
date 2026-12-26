@@ -72,16 +72,21 @@ if [ -n "$ROOT_IMG" ]; then
         /etc/modprobe.d/sm7150-davinci.conf \
         /etc/NetworkManager/conf.d/10-ignore-usb-gadget.conf \
         /etc/systemd/system/davinci-usb-gadget.service \
+        /etc/systemd/system/hexagonrpcd-adsp-rootpd.service.d/10-davinci.conf \
+        /etc/systemd/system/hexagonrpcd-adsp-sensorspd.service.d/10-davinci.conf \
+        /etc/systemd/system/rmtfs.service.d/10-order-tqftpserv.conf \
         /etc/systemd/system/multi-user.target.wants/davinci-usb-gadget.service \
         /usr/local/sbin/davinci-usb-gadget.sh \
         /usr/lib/sysusers.d/zz-phrog-greeter-input.conf \
         /usr/lib/udev/rules.d/65-rmtfs.rules \
-        /usr/lib/udev/rules.d/80-rmtfs-trigger.rules \
+        /usr/lib/udev/rules.d/85-davinci-hexagonrpcd.rules \
+        /usr/lib/udev/rules.d/86-davinci-i2c-pm.rules \
         /usr/lib/udev/rules.d/90-davinci-input.rules \
         "/lib/modules/$EXPECTED_KVER/modules.dep" \
         /lib/firmware/qcom/sm7150/xiaomi/davinci/a615_zap.mbn \
         /lib/firmware/qcom/sm7150/xiaomi/davinci/adsp.mbn \
         /lib/firmware/qcom/sm7150/xiaomi/davinci/modem.mbn \
+        /usr/share/qcom/sm7150/Xiaomi/davinci/sensors/sns_reg.conf \
         /usr/share/alsa/ucm2/Xiaomi/davinci/HiFi.conf \
         "/usr/share/alsa/ucm2/conf.d/sm8250/Xiaomi Mi 9T.conf" \
         /etc/tcb/root/shadow \

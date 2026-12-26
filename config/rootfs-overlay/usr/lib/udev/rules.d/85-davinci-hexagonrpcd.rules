@@ -1,0 +1,2 @@
+# Trigger hexagonrpcd services when /dev/fastrpc-adsp appears on cold boot.
+ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp", TAG+="systemd", ENV{SYSTEMD_WANTS}+="hexagonrpcd-adsp-rootpd.service hexagonrpcd-adsp-sensorspd.service"

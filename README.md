@@ -29,14 +29,18 @@ alt-mobile-davinci/
 │       ├── etc/NetworkManager/conf.d/
 │       │   └── 10-ignore-usb-gadget.conf  # usb0 не перехватывается NetworkManager
 │       ├── etc/systemd/system/
-│       │   └── davinci-usb-gadget.service # Подъём USB CDC-NCM (172.16.42.1/24) для SSH
+│       │   ├── davinci-usb-gadget.service # Подъём USB CDC-NCM (172.16.42.1/24) для SSH
+│       │   ├── hexagonrpcd-adsp-rootpd.service.d/10-davinci.conf
+│       │   ├── hexagonrpcd-adsp-sensorspd.service.d/10-davinci.conf
+│       │   └── rmtfs.service.d/10-order-tqftpserv.conf
 │       ├── usr/local/sbin/
 │       │   └── davinci-usb-gadget.sh      # Конфигурация configfs usb_gadget (18d1:d001)
 │       ├── usr/lib/sysusers.d/
 │       │   └── zz-phrog-greeter-input.conf # Доступ _greeter к input (тачскрин на экране входа)
 │       ├── usr/lib/udev/rules.d/
 │       │   ├── 65-rmtfs.rules             # Симлинк qcom_rmtfs_uio1 (из pmOS)
-│       │   ├── 80-rmtfs-trigger.rules     # SYSTEMD_WANTS+=rmtfs.service при появлении qcom_rmtfs_mem
+│       │   ├── 85-davinci-hexagonrpcd.rules # Автозапуск hexagonrpcd при появлении /dev/fastrpc-adsp
+│       │   ├── 86-davinci-i2c-pm.rules    # Фикс зависания при касании: a84000.i2c power/control=on
 │       │   └── 90-davinci-input.rules     # Классификация Goodix GT9886 как touchscreen
 │       └── usr/share/alsa/ucm2/           # Профили звука Xiaomi/davinci + симлинки вариантов панели
 ├── rpm/                                   # Спеки для переноса в ALT Linux Sisyphus / hasher (aarch64)
@@ -137,13 +141,28 @@ su -                   # пароль root: root (в базовом образе
 
 ---
 
+## Исправленные ошибки (2026-12-26)
+
+1. **Зависание и перезагрузка при касании экрана (`a84000.i2c` / `geni_i2c`)**
+   - Причина: на ядре `7.1.0-rc3-sm7150` шина тачскрина `a84000.i2c` уходит в runtime autosuspend (`power/control=auto`, `runtime_status=suspended`), и первое обращение к ней — касание (`goodix-gtx8`) или прямое чтение `/dev/i2c-7` — мгновенно вешает SoC до аппаратного сброса. Штатный триггер IRQ Goodix (`0x08`, `IRQ_TYPE_LEVEL_LOW`) и DTB исправны.
+   - Фикс: `config/rootfs-overlay/usr/lib/udev/rules.d/86-davinci-i2c-pm.rules` удерживает `power/control="on"` на `a84000.i2c`.
+   - Проверено на живом устройстве: 679 IRQ без ошибок и зависаний.
+
+2. **Цикл падений ADSP каждые 40 с (`sensor_process`), отсутствие Wi-Fi (`wld0`) и модема**
+   - Причина: отсутствовали пакеты `rmtfs`, `tqftpserv`, `hexagonrpcd`, `qrtr-tools` и данные `/usr/share/qcom/sm7150/Xiaomi/davinci/` (`acdb`, `dsp`, `sensors`, `socinfo`), а юниты `hexagonrpcd-adsp-*` в ALT по умолчанию указывали `-R /var/lib/droid-juicer/sensors/`.
+   - Фикс: установка `rmtfs`, `tqftpserv`, `hexagonrpcd`, `qrtr-tools` из Sisyphus, копирование `/usr/share/qcom/sm7150/Xiaomi/davinci/`, drop-in overrides `10-davinci.conf` и `10-order-tqftpserv.conf`, правило `85-davinci-hexagonrpcd.rules`, удаление дубликата `80-rmtfs-trigger.rules`.
+   - Проверено на холодной загрузке: `adsp`/`cdsp`/`modem` — `running`, 0 падений ADSP, Wi-Fi `wld0` сканирует 2.4/5 ГГц, `qrtr0` отвечает по QMI.
+
+3. **Ошибка загрузки `binder_linux`**
+   - Модуль из `/etc/modules-load.d/anbox.conf` отсутствует в ядре `7.1.0-rc3-sm7150` — строка комментируется при сборке и в `post-install-alt.sh`.
+
 ## Проверка Goodix GT9886 на устройстве
 
 В этом образе сохранён **штатный mainline DTB** (`interrupts-extended = <... 0x09 0x08>`, `IRQ_TYPE_LEVEL_LOW`).
-Если после загрузки появятся oops / зависания / перезагрузки при касании экрана:
-1. Подключитесь по SSH и снимите `dmesg | grep -i -E "goodix|gt9886|irq|oops|panic"`.
-2. Проверьте, какая панель установлена: `tr '\0' '\n' < /proc/device-tree/model`.
-3. Сохраните `journalctl -b -1` после перезагрузки для точной диагностики перед любым патчем DTB.
+При проблемах с тачскрином проверьте:
+1. `cat /sys/devices/platform/soc@0/ac0000.geniqup/a84000.i2c/power/{control,runtime_status}` (должно быть `on` / `active`).
+2. `dmesg | grep -i -E "goodix|gt9886|irq|oops|panic"`.
+3. Какая панель установлена: `tr '\0' '\n' < /proc/device-tree/model`.
 
 ---
 
